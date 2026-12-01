@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RustFS Gallery & Metadata</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 32px 16px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+
+        .panel-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .panel-card h2 {
+            font-size: 18px;
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        input[type="text"],
+        input[type="file"],
+        textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+            background: #fff;
+        }
+
+        input[type="file"] {
+            padding: 6px;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .search-bar input {
+            flex: 1;
+        }
+
+        .reset-link {
+            display: inline-flex;
+            align-items: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 0 8px;
+        }
+
+        .reset-link:hover {
+            color: var(--text-main);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .image-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .image-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background-color: #f1f5f9;
+        }
+
+        .image-details {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .image-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0 0 6px 0;
+        }
+
+        .image-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.4;
+            margin: 0 0 14px 0;
+            flex-grow: 1;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: auto;
+        }
+
+        .tag {
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>RustFS Object Storage</h1>
+
+        <div class="panel-card">
+            <h2>Unggah Foto Baru</h2>
+            <form method="POST" action="/upload" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>File Gambar</label>
+                    <input type="file" name="file" accept="image/*" required>
+                </div>
+                <div class="form-group">
+                    <label>Judul</label>
+                    <input type="text" name="title" placeholder="Nama atau judul gambar" required>
+                </div>
+                <div class="form-group">
+                    <label>Tags (pisahkan koma)</label>
+                    <input type="text" name="tags" placeholder="pantai, wallpaper, 2026">
+                </div>
+                <div class="form-group">
+                    <label>Deskripsi</label>
+                    <textarea name="description" rows="2" placeholder="Catatan singkat tentang gambar ini..."></textarea>
+                </div>
+                <button type="submit">Upload & Simpan</button>
+            </form>
+        </div>
+
+        <form method="GET" action="/" class="search-bar">
+            <input type="text" name="q" value="{{ query }}" placeholder="Cari berdasarkan judul, tag, atau deskripsi...">
+            <button type="submit">Cari</button>
+            {% if query %}
+                <a href="/" class="reset-link">Reset</a>
+            {% endif %}
+        </form>
+
+        <div class="gallery-grid">
+            {% for img in images %}
+                <div class="image-card">
+                    <a href="{{ img.url }}" target="_blank">
+                        <img src="{{ img.url }}" alt="{{ img.title }}">
+                    </a>
+                    <div class="image-details">
+                        <div class="image-title">{{ img.title }}</div>
+                        <p class="image-desc">{{ img.description if img.description else 'Tidak ada deskripsi.' }}</p>
+
+                        <!-- Blok Detail Metadata Teknis -->
+                        <div style="font-size: 12px; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; margin-bottom: 12px; line-height: 1.6;">
+                            <div><strong>ID:</strong> #{{ img.id }}</div>
+                            <div><strong>File Asli:</strong> {{ img.original_name }}</div>
+                            <div style="word-break: break-all;"><strong>S3 Key:</strong> <code>{{ img.object_key }}</code></div>
+                            <div><strong>Waktu Upload:</strong> {{ img.uploaded_at }}</div>
+                        </div>
+
+                        {% if img.tags %}
+                            <div class="tag-list">
+                                {% for tag in img.tags.split(',') %}
+                                    <span class="tag">#{{ tag.strip() }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    Tidak ada gambar yang ditemukan.
+                </div>
+            {% endfor %}
+        </div>
+
+</body>
+</html>
